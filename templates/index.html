@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Library Book Tracker</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>📚 Library Book Tracker</h1>
+        <p>Manage your library books easily</p>
+    </header>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+
+        <div class="card">
+            <h3>Total Books</h3>
+            <h2>{{ total }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Available Books</h3>
+            <h2>{{ available }}</h2>
+        </div>
+
+        <div class="card">
+            <h3>Issued Books</h3>
+            <h2>{{ issued }}</h2>
+        </div>
+
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Add Book -->
+    <section>
+        <h2>Add New Book</h2>
+
+        <form action="/add" method="POST">
+
+            <input type="text"
+                   name="title"
+                   placeholder="Book Title"
+                   required>
+
+            <input type="text"
+                   name="author"
+                   placeholder="Author Name"
+                   required>
+
+            <input type="text"
+                   name="category"
+                   placeholder="Category"
+                   required>
+
+            <button type="submit">Add Book</button>
+
+        </form>
+    </section>
+
+    <!-- Search -->
+    <section>
+        <h2>Search Books</h2>
+
+        <form action="/" method="GET" class="search-form">
+
+            <input type="text"
+                   name="search"
+                   placeholder="Search by book title"
+                   value="{{ search }}">
+
+            <button type="submit">Search</button>
+
+            <a href="/">Show All</a>
+
+        </form>
+    </section>
+
+    <!-- Book List -->
+    <section>
+        <h2>Book List</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for book in books %}
+
+                <tr>
+                    <td>{{ book.id }}</td>
+                    <td>{{ book.title }}</td>
+                    <td>{{ book.author }}</td>
+                    <td>{{ book.category }}</td>
+
+                    <td>
+                        {% if book.status == 'Available' %}
+                            <span class="available">Available</span>
+                        {% else %}
+                            <span class="issued">Issued</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if book.status == 'Available' %}
+
+                            <a class="issue"
+                               href="/issue/{{ book.id }}">
+                               Issue
+                            </a>
+
+                        {% else %}
+
+                            <a class="return"
+                               href="/return/{{ book.id }}">
+                               Return
+                            </a>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No books found!</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </section>
+
+    <footer>
+        <p>Library Book Tracker | Python Flask Project</p>
+    </footer>
+
+</div>
+
+</body>
+</html>
